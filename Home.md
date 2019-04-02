@@ -6,7 +6,7 @@ At [InCube] we believe that concepts from functional programming help in develop
 
 An [Option type] for reference types is one the most prominent functional data types that is missing in C#. The next compiler release, [C# 8], attempts to close this gap by introducing [nullable reference types]. The designers of C# chose to address this problem by means of [syntax extensions and static code analysis]. The concepts behind this design are extremely powerful, but their implementation in [Roslyn] poses some [serious challenges]. Moreover, adopting these new features in existing code bases will result in major efforts since this requires opting into non-backwards compatible [compiler features via pragma directives].
 
-Until [nullable reference types] reach an acceptable level of maturity, [InCube]'s Core library offers the data types [`Option<T>`] and [`Maybe<T>`]. It builds on the stable release of [.NET Standard], has very lean dependencies, and promises seamless, non-intrusive integration with existing code bases. [`Option<T>`] has been designed along the lines of [`Nullable<T>`], but works with any underlying type `T` not only `struct` types. [`Option<T>`] and [`Nullable<T>`] share essentially the same interface. [`Maybe<T>`] is a performance optimization of [`Option<T>`] when `T` is known to be a `class` type. The usage of [`Option<T>`] is demonstrated in the [User Guide] and [`OptionDemo`].
+Until [nullable reference types] reach an acceptable level of maturity, [InCube]'s Core library offers the data types [`Option<T>`] and [`Maybe<T>`]. It builds on the stable release of [.NET Standard], has very lean dependencies, and promises seamless, non-intrusive integration with existing code bases. [`Option<T>`] has been designed along the lines of [`Nullable<T>`], but works with any underlying type `T` not only `struct` types. [`Option<T>`] and [`Nullable<T>`] share essentially the same interface. [`Maybe<T>`] is a performance optimization of [`Option<T>`] when `T` is known to be a `class` type. The usage of [`Option<T>`] is demonstrated in the [User Guide] and in [`OptionDemo`].
 
 The library also offers some more advanced functional data types. The [`Either<TL, T>`] type represents the union of two data types `TL` and `T`. A [`Try<T>`] is the functional equivalent of a try-catch block, that is, it holds either a valid result of some computation or an [`Exception`]. For instance, one can emulate [checked exceptions] in C# by using [`Try<T>`] as the return type. Moreover, the library provides [convenient extension methods for `Nullable<T>`] which create a tighter integration with concepts from [LINQ] and [`Option<T>`].
 
@@ -35,7 +35,7 @@ We are curious to hear your feedback. Please contact us at [InCube] or submit a 
 [`Maybe<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Maybe.cs
 [`Nullable<T>`]: https://docs.microsoft.com/en-us/dotnet/api/system.nullable-1
 [`OptionDemo`]: https://github.com/incube-group/core/blob/master/src/InCube.Core.Demo/Functional/OptionDemo.cs
-[User Guide]: Option-User-Guide.md
+[User Guide]: Option-User-Guide
 [`Try<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Try.cs
 [`Either<TL, T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Either.cs
 [checked exceptions]: https://docs.oracle.com/javase/tutorial/essential/exceptions/runtime.html
