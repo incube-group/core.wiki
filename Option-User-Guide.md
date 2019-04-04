@@ -19,18 +19,32 @@ Option<string> someString = "foo";
 
 Alternatively, one may use the special values `Option.None` / `Maybe.None` and the corresponding constructor functions `Option.Some<T>(T)` / `Maybe.Some<T>(T)`.
 
-### Basic Methods
+### Helper Functions
 
 Before describing the API for [`Option<T>`] and [`Maybe<T>`], we introduce a couple of helper function so as to keep the code examples short:
 
 ```csharp
 static void Print(object value = default) => Console.WriteLine(value);
 
+static void Print<T>(Option<T> opt)
+{
+    var typename = typeof(T).Name;
+    Print(opt.HasValue ? $"Some<{typename}>({opt})" : $"None<{typename}>");
+}
+
+static void Print<T>(T? opt) where T : struct
+{
+    var typename = typeof(T).Name;
+    Print(opt.HasValue ? $"Some<{typename}>({opt})" : $"None<{typename}>");
+}
+
 static object TryCatch<T>(Func<T> func)
 {
     try { return func(); } catch (Exception ex) { return $"{ex.GetType()}: {ex.Message}"; }
 }
 ```
+
+### Basic Methods
 
 Property `HasValue` indicates the presence of a valid value in `T?` and [`Option<T>`]:
 
@@ -77,7 +91,7 @@ Print(someDouble.GetValueOrDefault(42));    // 3.14
 Print(someString.GetValueOrDefault("bar")); // foo
 ```
 
-## Null Coalescing Operator
+### Null Coalescing Operator
 
 The [null coalescing operator] (??) is not directly supported on [`Option<T>`]. Instead, we call the method `GetValueOr(Func<T>)`. That is, we provide a function that can supply a default value similar to this one:
 
@@ -107,7 +121,7 @@ Print(TryCatch(() => someDouble ?? throw new Exception("missing double")));     
 Print(TryCatch(() => someString.GetValueOr(() => throw new Exception("missing string"))))  // foo
 ```
 
-## Null Conditional Operator and Lifted Conversion Operators
+### Null Conditional Operator and Lifted Conversion Operators
 
 The [null conditional operator] (?.) is emulated by method `Select<TOut>(Func<T, TOut>)`:
 
@@ -116,22 +130,6 @@ Print(nullDouble?.CompareTo(0));                   // None<Int32>
 Print(nullString.Select(x => x.CompareTo("bar"))); // None<Int32>
 Print(someDouble?.CompareTo(0));                   // Some<Int32>(1)
 Print(someString.Select(x => x.CompareTo("bar"))); // Some<Int32>(1)
-```
-
-The outputs above were produced with custom overloads of the `Print` function to enhance readability:
-
-```csharp
-static void Print<T>(Option<T> opt)
-{
-    var typename = typeof(T).Name;
-    Print(opt.HasValue ? $"Some<{typename}>({opt})" : $"None<{typename}>");
-}
-
-static void Print<T>(T? opt) where T : struct
-{
-    var typename = typeof(T).Name;
-    Print(opt.HasValue ? $"Some<{typename}>({opt})" : $"None<{typename}>");
-}
 ```
 
 Similarly, we can emulate [lifted conversion operators]:
