@@ -21,28 +21,24 @@ Alternatively, one may use the special values `Option.None` / `Maybe.None` and t
 
 ### Basic Methods
 
-Before describing the API for [`Option<T>`] and [`Maybe<T>`], we introduce a `Print` helper function so as to keep the code examples concise:
+Before describing the API for [`Option<T>`] and [`Maybe<T>`], we introduce a couple of helper function so as to keep the code examples short:
 
 ```csharp
 static void Print(object value = default) => Console.WriteLine(value);
+
+static object TryCatch<T>(Func<T> func)
+{
+    try { return func(); } catch (Exception ex) { return $"{ex.GetType()}: {ex.Message}"; }
+}
 ```
 
-Just as for `T?`, the property `HasValue` indicates the presence of a valid value in [`Option<T>`]:
+Property `HasValue` indicates the presence of a valid value in `T?` and [`Option<T>`]:
 
 ```csharp
 Print(nullDouble.HasValue); // False
 Print(nullString.HasValue); // False
 Print(someDouble.HasValue); // True
 Print(someString.HasValue); // True
-```
-
-We need to employ another helper function for dealing with exceptions:
-
-```csharp
-static object TryCatch<T>(Func<T> func)
-{
-    try { return func(); } catch (Exception ex) { return $"{ex.GetType()}: {ex.Message}"; }
-}
 ```
 
 Property `Value` provides direct access to the value stored in `T?` and [`Option<T>`]:
