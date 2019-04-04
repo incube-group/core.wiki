@@ -2,7 +2,7 @@
 
 This guide describes the programming interface of [`Option<T>`] and [`Maybe<T>`]. An executable version of the code presented below can be found in [`OptionDemo`] and [`MaybeDemo`], respectively.
 
-## Comparing `Option<T>` to `T?`
+## Comparing `Option<T>` to `Nullable<T>`
 
 [`Option<T>`] and [`Maybe<T>`] provide essentially the same programming interface as [`Nullable<T>`] (`T?` for short), but allow `T` to be either any type or a `class` type, respectively.
 
