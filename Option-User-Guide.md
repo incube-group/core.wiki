@@ -8,7 +8,7 @@ This guide describes the programming interface of [`Option<T>`] and [`Maybe<T>`]
 
 ### Initialization
 
-Just like `T?`, [`Option<T>`] can be initialized with `null`, `default`, or any valid value of type `T`:
+[`Option<T>`] can be initialized with `null`, `default`, or any valid value of type `T` just like `T?`:
 
 ```csharp
 double? nullDouble = null;
@@ -16,6 +16,8 @@ Option<string> nullString = null;
 double? someDouble = 3.14;
 Option<string> someString = "foo";
 ```
+
+Alternatively, one may use the special values `Option.None` / `Maybe.None` and the corresponding constructor functions `Option.Some<T>(T)` / `Maybe.Some<T>(T)`.
 
 ### Basic Methods
 
