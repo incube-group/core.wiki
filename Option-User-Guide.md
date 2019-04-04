@@ -342,7 +342,7 @@ readonly struct Option<T>
 }
 ```
 
-[`Option<T>`]: ../src/InCube.Core/Functional/Option.cs
+[`Option<T>`]: https://github.com/incube-group/core/blob/src/InCube.Core/Functional/Option.cs
 [`Maybe<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Maybe.cs
 [`Nullable<T>`]: https://docs.microsoft.com/en-us/dotnet/api/system.nullable-1
 [`OptionDemo`]: https://github.com/incube-group/core/blob/master/src/InCube.Core.Demo/Functional/OptionDemo.cs
