@@ -118,7 +118,7 @@ Print(someDouble?.CompareTo(0));                   // Some<Int32>(1)
 Print(someString.Select(x => x.CompareTo("bar"))); // Some<Int32>(1)
 ```
 
-The outputs above were produced with custom overloads of the `Print` function for the sake of clarity:
+The outputs above were produced with custom overloads of the `Print` function to enhance readability:
 
 ```csharp
 static void Print<T>(Option<T> opt)
