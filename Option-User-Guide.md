@@ -163,7 +163,7 @@ Print(from x in someString where x.Length > 0 select x[0]);   // Some<Char>(f)
 
 ## Match Expressions
 
-The idiomatic way of handling option types in functional programming languages is through pattern matching. In this spirit, the library provides `Match` methods for [`Option<T>`] and [`Nullable<T>`]:
+The idiomatic way of handling option types in functional programming languages is through pattern matching. The library supports a similar notation using the `Match` method:
 
 ```csharp
 Print(nullDouble.Match(some: x => x + x, none: () => Computation(42)));    // running computation ... 42
