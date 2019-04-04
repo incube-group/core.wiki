@@ -1,6 +1,6 @@
 # User Guide for `Option<T>` and `Maybe<T>`
 
-This guide describes the programming interface of [`Option<T>`] and [`Maybe<T>`]. An executable version of the code presented below can be found in [`OptionDemo`].
+This guide describes the programming interface of [`Option<T>`] and [`Maybe<T>`]. An executable version of the code presented below can be found in [`OptionDemo`] and [`MaybeDemo`], respectively.
 
 ## Comparing `Option<T>` to `T?`
 
@@ -346,6 +346,7 @@ readonly struct Option<T>
 [`Maybe<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Maybe.cs
 [`Nullable<T>`]: https://docs.microsoft.com/en-us/dotnet/api/system.nullable-1
 [`OptionDemo`]: https://github.com/incube-group/core/blob/master/src/InCube.Core.Demo/Functional/OptionDemo.cs
+[`MaybeDemo`]: https://github.com/incube-group/core/blob/master/src/InCube.Core.Demo/Functional/MaybeDemo.cs
 [null coalescing operator]: https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-coalescing-operator
 [null conditional operator]: https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-conditional-operators
 [lifted conversion operators]: https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/conversions#lifted-conversion-operators
