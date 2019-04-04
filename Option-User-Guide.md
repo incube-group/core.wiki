@@ -174,7 +174,7 @@ Print(someString.Match(some: x => x + x, none: () => Computation("bar"))); // fo
 
 Similarly, there exists a `ForEach` method to consume the value within the option type.
 
-## Use Cases for `Option<T>`
+## Use Cases for `Option<T>` and `Maybe<T>`
 
 Typical use cases for [`Option<T>`] and [`Maybe<T>`] are optional function parameters and return values.
 
