@@ -214,7 +214,7 @@ static Option<TValue> GetOption<TKey, TValue>(this IReadOnlyDictionary<TKey, TVa
     dict.TryGetValue(key, out var value) ? Option.Some(value) : Option.None;
 ```
 
-This allows for concise code as the in following example:
+This allows for concise code as in the following example:
 
 ```csharp
 var asciiTable = Enumerable.Range(0, 128).ToDictionary(i => (char)i, i => i);
@@ -228,7 +228,7 @@ A similar design can be applied to the various parsing functions in the C# libra
 
 ## Reducing the Memory Footprint of `Option<T>` with `Maybe<T>`
 
-Similarly to [`Nullable<T>`], [`Option<T>`] is essentially implemented as a `struct` type that holds a member of type `T` and an additional flag of type `bool`. Clearly, the Boolean flag consumes additional space. When `T` is known to be a `class` type, we can remove the `bool` from the struct and rely on `null` representing the undefined value as in conventional. However, the API design ensures that `null` values are never dereferenced. Here is a very basic implementation of this idea:
+Similarly to [`Nullable<T>`], [`Option<T>`] is essentially implemented as a `struct` type that holds a member of type `T` and an additional flag of type `bool`. Clearly, the Boolean flag consumes additional space. When `T` is known to be a `class` type, we can remove the `bool` from the struct and rely on `null` representing the undefined value as in conventional code. However, the API design ensures that `null` values are never dereferenced. Here is a very basic implementation of this idea:
 
 ```csharp
 readonly struct Maybe<T> where T : class
