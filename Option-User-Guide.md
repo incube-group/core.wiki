@@ -231,7 +231,7 @@ Print(asciiTable.GetOption('é'));                                  // None<Int3
 A similar design can be applied to the various parsing functions in the C# library (typically called `TryParse`). In these cases, on may also consider returning a [`Try<T>`] to the caller. This is an extension of [`Option<T>`] which will capture an `Exception` in the case of failure, thereby providing more information about what went wrong.
 
 ## Reducing the Memory Footprint of `Option<T>` with `Maybe<T>`
- 
+
 Similarly to [`Nullable<T>`], [`Option<T>`] is essentially implemented as a `struct` type that holds a member of type `T` and an additional flag of type `bool`. Clearly, the Boolean flag consumes additional space. When `T` is known to be a `class` type, we can remove the `bool` from the struct and rely on `null` representing the undefined value. Here is a very basic implementation of this idea:
 
 ```csharp
