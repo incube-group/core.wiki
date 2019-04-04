@@ -184,7 +184,7 @@ Typical use cases for [`Option<T>`] and [`Maybe<T>`] are optional function param
 
 ### Optional Function Parameters
 
-Optional function parameters can be conveniently expressed with `[Option<T>`] like so:
+Optional function parameters can be conveniently expressed with [`Option<T>`] like so:
 
 ```csharp
 void FuncWithOpt(Option<string> opt = default)
@@ -211,14 +211,14 @@ The following signature shows a typical design pattern in the C# library (taken 
 bool TryGetValue(TKey key, out TValue value);
 ```
 
-The function return is split into two parts: a Boolean indicating the success of the function and the actual return value passed via the `out` variable. Even though the usage of such functions has become less cumbersome with the introduction of the `out var` syntax, this design seems less than ideal. For instance, there is no guarantee that the client will actually check the Boolean return before accessing `value`. By using [`Option<T>`], we can combine the function output into a single return value (see [`Dictionaries`]):
+The function return is split into two parts: a Boolean indicating the success of the operation and the actual return value passed via the `out` variable. Even though the usage of such functions has become less cumbersome with the introduction of the `out var` syntax, this design seems inelegant. Moreover, there is no guarantee that the client will actually check the Boolean return before accessing `value`. By using [`Option<T>`], we can combine the function output into a single return value as implemented in [`Dictionaries`]:
 
 ```csharp
 static Option<TValue> GetOption<TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> dict, TKey key) =>
     dict.TryGetValue(key, out var value) ? Option.Some(value) : Option.None;
 ```
 
-That allows for concise code as follows:
+That allows for concise code as the following:
 
 ```csharp
 var asciiTable = Enumerable.Range(0, 128).ToDictionary(i => (char)i, i => i);
@@ -228,11 +228,11 @@ Print(asciiTable.TryGetValue('é', out var y) ? y : default(int?)); // None<Int3
 Print(asciiTable.GetOption('é'));                                  // None<Int32>
 ```
 
-A similar design can be applied to the various parsing functions in the C# library typically called `TryParse`. In these cases, on may also consider to return a [`Try<T>`] to the caller, which is an extension of [`Option<T>`]. [`Try<T>`] will capture an `Exception` in the case of failure, thereby providing more information on what went wrong.
+A similar design can be applied to the various parsing functions in the C# library (typically called `TryParse`). In these cases, on may also consider returning a [`Try<T>`] to the caller. This is an extension of [`Option<T>`] which will capture an `Exception` in the case of failure, thereby providing more information about what went wrong.
 
-## Reducing the Memory Footprint with `Maybe<T>`
+## Reducing the Memory Footprint `Option<T>` with `Maybe<T>`
  
-Similarly to [`Nullable<T>`], [`Option<T>`] is essentially implemented as a `struct` type that holds a member of type `T` and an additional flag of type `bool`, which consumes additional space. When `T` is known to be a `class` type, we can remove the `bool` from the struct and rely on `null` representing the undefined value. Here is a very basic implementation of this idea:
+Similarly to [`Nullable<T>`], [`Option<T>`] is essentially implemented as a `struct` type that holds a member of type `T` and an additional flag of type `bool`. Clearly, the Boolean flag consumes additional space. When `T` is known to be a `class` type, we can remove the `bool` from the struct and rely on `null` representing the undefined value. Here is a very basic implementation of this idea:
 
 ```csharp
 readonly struct Maybe<T> where T : class
@@ -287,11 +287,11 @@ Print(SizeOf<Option<string>>()); // 16
 Print(SizeOf<Maybe<string>>());  // 8
 ```
 
-We observe that for `int` and `double`, both [`Nullable<T>`] and [`Option<T>`] require twice the space as the underlying type `T`. For a reference type like `string`, the see the same increase in size for [`Option<T>`], but [`Maybe<T>`] allocates no additional space. This confirms that the implementation of [`Maybe<T>`] results in a zero memory wrapper around pointers. Since the implementation defines [`Maybe<T>`] as a `readonly struct`, there is also no pointer indirection or additional heap memory required. Hence, we may expect that there is practically no performance overhead of wrapping `class` types `T` into [`Maybe<T>`], supposing the JIT compiler in-lines most method calls.
+We observe that for `int` and `double`, both [`Nullable<T>`] and [`Option<T>`] require twice the space as the underlying type `T`. For a reference type like `string`, we see the same increase in size for [`Option<T>`], but no additional space for [`Maybe<T>`]. This confirms that the implementation of [`Maybe<T>`] results in a zero memory wrapper around pointers. Since the implementation defines [`Maybe<T>`] as a `readonly struct`, there is also no pointer indirection or additional heap memory involved. Hence, we may expect practically no performance overhead when wrapping `class` types `T` into [`Maybe<T>`], supposing the JIT compiler in-lines most method calls.
 
 ## Implementation Notes for `Option<T>`
 
-We have given a rudimentary implementation [`Maybe<T>`] above. Our implementation of [`Option<T>`] is based on [`Nullable<T>`]. Since [`Nullable<T>`] mandates that `T` is a `struct`, we have to wrap an unconstrainted type `T` into a `struct` type like this:
+We have given a rudimentary implementation of [`Maybe<T>`] above. Our implementation of [`Option<T>`] is based on [`Nullable<T>`]. If we want to use any unconstrainted type `T` with [`Nullable<T>`], we have to wrap it into a `struct` type like so:
 
 ```csharp
 readonly struct Any<T>
@@ -352,5 +352,5 @@ readonly struct Option<T>
 [`Nullables`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Nullables.cs
 [LINQ]: https://docs.microsoft.com/en-us/dotnet/api/system.linq
 [`IReadOnlyDictionary<TKey, TValue>`]: https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2
-[Dictionaries]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Collections/Dictionaries.cs
+[`Dictionaries`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Collections/Dictionaries.cs
 [`Try<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Try.cs
