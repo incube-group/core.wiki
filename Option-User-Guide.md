@@ -19,13 +19,13 @@ Option<string> someString = "foo";
 
 ### Basic Methods
 
-We introduce a `Print` helper function so as to keep the code examples concise:
+Before describing the API for [`Option<T>`] and [`Maybe<T>`], we introduce a `Print` helper function so as to keep the code examples concise:
 
 ```csharp
 static void Print(object value = default) => Console.WriteLine(value);
 ```
 
-We can check the presence of a valid value with `HasValue`:
+Just as for `T?`, the property `HasValue` indicates the presence of a valid value in [`Option<T>`]:
 
 ```csharp
 Print(nullDouble.HasValue); // False
@@ -34,7 +34,7 @@ Print(someDouble.HasValue); // True
 Print(someString.HasValue); // True
 ```
 
-We employ another helper function for dealing with exceptions:
+We need to employ another helper function for dealing with exceptions:
 
 ```csharp
 static object TryCatch<T>(Func<T> func)
@@ -43,7 +43,7 @@ static object TryCatch<T>(Func<T> func)
 }
 ```
 
-Property `Value` provides direct access to the value stored in [`Option<T>`]:
+Property `Value` provides direct access to the value stored in `T?` and [`Option<T>`]:
 
 ```csharp
 Print(someDouble.Value);                 // 3.14
@@ -52,7 +52,7 @@ Print(TryCatch(() => nullDouble.Value)); // System.InvalidOperationException: Nu
 Print(TryCatch(() => nullString.Value)); // System.InvalidOperationException: Nullable object must have a value.
 ```
 
-One can also access the value with an explicit cast:
+Alternatively, one can access the value with an explicit cast:
 
 ```csharp
 Print((double)someDouble);                 // 3.14
@@ -167,7 +167,7 @@ Print(from x in someString where x.Length > 0 select x[0]);   // Some<Char>(f)
 
 ## Match Expressions
 
-The paradigmatic way of handling Option types in functional programming languages is through pattern matching. Along these lines, the library provides a `Match` method for [`Option<T>`] and [`Nullable<T>`]:
+The idiomatic way of handling option types in functional programming languages is through pattern matching. In this spirit, the library provides `Match` methods for [`Option<T>`] and [`Nullable<T>`]:
 
 ```csharp
 Print(nullDouble.Match(some: x => x + x, none: () => Computation(42)));    // running computation ... 42
@@ -178,9 +178,169 @@ Print(someString.Match(some: x => x + x, none: () => Computation("bar"))); // fo
 
 Similarly, there exists a `ForEach` method to consume the value within the option type.
 
-## Reducing the Memory Footprint with `Maybe<T>`
+## Use Cases for `Option<T>`
 
-## Programming Examples
+Typical use cases for [`Option<T>`] and [`Maybe<T>`] are optional function parameters and return values.
+
+### Optional Function Parameters
+
+Optional function parameters can be conveniently expressed with `[Option<T>`] like so:
+
+```csharp
+void FuncWithOpt(Option<string> opt = default)
+{
+    opt.ForEach(
+        none: () => Print("executing without option"),
+        some: x  => Print($"executing with option {x}"));
+}
+
+FuncWithOpt();      // executing without option
+FuncWithOpt("foo"); // executing with option foo
+```
+
+### Optional Return Values
+
+The following signature shows a typical design pattern in the C# library (taken from [`IReadOnlyDictionary<TKey, TValue>`]):
+
+```csharp
+/// <summary>Gets the value that is associated with the specified key.</summary>
+/// <param name="key">The key to locate.</param>
+/// <param name="value">When this method returns, the value associated with the specified key, if the key is found; otherwise, the default value for the type of the value parameter. This parameter is passed uninitialized.</param>
+/// <returns>true if the object that implements the <see cref="T:System.Collections.Generic.IReadOnlyDictionary`2"></see> interface contains an element that has the specified key; otherwise, false.</returns>
+/// <exception cref="T:System.ArgumentNullException"><paramref name="key">key</paramref> is null.</exception>
+bool TryGetValue(TKey key, out TValue value);
+```
+
+The function return is split into two parts: a Boolean indicating the success of the function and the actual return value passed via the `out` variable. Even though the usage of such functions has become less cumbersome with the introduction of the `out var` syntax, this design seems less than ideal. For instance, there is no guarantee that the client will actually check the Boolean return before accessing `value`. By using [`Option<T>`], we can combine the function output into a single return value (see [`Dictionaries`]):
+
+```csharp
+static Option<TValue> GetOption<TKey, TValue>(this IReadOnlyDictionary<TKey, TValue> dict, TKey key) =>
+    dict.TryGetValue(key, out var value) ? Option.Some(value) : Option.None;
+```
+
+That allows for concise code as follows:
+
+```csharp
+var asciiTable = Enumerable.Range(0, 128).ToDictionary(i => (char)i, i => i);
+Print(asciiTable.TryGetValue('A', out var x) ? x : default(int?)); // Some<Int32>(65)
+Print(asciiTable.GetOption('A'));                                  // Some<Int32>(65)
+Print(asciiTable.TryGetValue('é', out var y) ? y : default(int?)); // None<Int32>
+Print(asciiTable.GetOption('é'));                                  // None<Int32>
+```
+
+A similar design can be applied to the various parsing functions in the C# library typically called `TryParse`. In these cases, on may also consider to return a [`Try<T>`] to the caller, which is an extension of [`Option<T>`]. [`Try<T>`] will capture an `Exception` in the case of failure, thereby providing more information on what went wrong.
+
+## Reducing the Memory Footprint with `Maybe<T>`
+ 
+Similarly to [`Nullable<T>`], [`Option<T>`] is essentially implemented as a `struct` type that holds a member of type `T` and an additional flag of type `bool`, which consumes additional space. When `T` is known to be a `class` type, we can remove the `bool` from the struct and rely on `null` representing the undefined value. Here is a very basic implementation of this idea:
+
+```csharp
+readonly struct Maybe<T> where T : class
+{
+    private readonly T value;
+
+    private Maybe(T value)
+    {
+        this.value = value;
+    }
+
+    public static readonly Maybe<T> None = default(Maybe<T>);
+
+    public static implicit operator Maybe<T>(T value) => new Maybe<T>(value);
+
+    public static explicit operator T(Maybe<T> maybe) => maybe.Value;
+
+    public bool HasValue => !ReferenceEquals(this.value, null);
+
+    public T Value => this.value ?? throw new InvalidOperationException("Nullable object must have a value");
+
+    public T GetValueOrDefault() => this.value;
+
+    public T GetValueOrDefault(T @default) => this.value ?? @default;
+
+    public T GetValueOr(Func<T> @default) => this.value ?? @default.Invoke();
+
+    // ...
+}
+```
+
+We can measure the size of [`Nullable<T>`], [`Option<T>`], and [`Maybe<T>`]:
+
+```csharp
+static int SizeOf<T>()
+{
+    var dm = new DynamicMethod("SizeOfType", typeof(int), Array.Empty<Type>());
+    var il = dm.GetILGenerator();
+    il.Emit(OpCodes.Sizeof, typeof(T));
+    il.Emit(OpCodes.Ret);
+    return (int)dm.Invoke(null, null);
+}
+
+Print(SizeOf<int>());            // 4
+Print(SizeOf<int?>());           // 8
+Print(SizeOf<Option<int>>());    // 8
+Print(SizeOf<double>());         // 8
+Print(SizeOf<double?>());        // 16
+Print(SizeOf<Option<double>>()); // 16
+Print(SizeOf<string>());         // 8
+Print(SizeOf<Option<string>>()); // 16
+Print(SizeOf<Maybe<string>>());  // 8
+```
+
+We observe that for `int` and `double`, both [`Nullable<T>`] and [`Option<T>`] require twice the space as the underlying type `T`. For a reference type like `string`, the see the same increase in size for [`Option<T>`], but [`Maybe<T>`] allocates no additional space. This confirms that the implementation of [`Maybe<T>`] results in a zero memory wrapper around pointers. Since the implementation defines [`Maybe<T>`] as a `readonly struct`, there is also no pointer indirection or additional heap memory required. Hence, we may expect that there is practically no performance overhead of wrapping `class` types `T` into [`Maybe<T>`], supposing the JIT compiler in-lines most method calls.
+
+## Implementation Notes for `Option<T>`
+
+We have given a rudimentary implementation [`Maybe<T>`] above. Our implementation of [`Option<T>`] is based on [`Nullable<T>`]. Since [`Nullable<T>`] mandates that `T` is a `struct`, we have to wrap an unconstrainted type `T` into a `struct` type like this:
+
+```csharp
+readonly struct Any<T>
+{
+    public Any(T value)
+    {
+        Value = value;
+    }
+
+    public T Value { get; }
+
+    public static implicit operator Any<T>(T value) => new Any<T>(value);
+
+    public static implicit operator T(Any<T> any) => any.Value;
+}
+```
+
+Then [`Option<T>`] can be implemented as a wrapper around `Any<T>?`:
+
+```csharp
+readonly struct Option<T>
+{
+    private readonly Any<T>? value;
+
+    private Option(T value)
+    {
+        this.value = value;
+    }
+
+    public static readonly Option<T> None = default(Option<T>);
+
+    public static implicit operator Option<T>(T value) =>
+        typeof(T).IsValueType || !ReferenceEquals(value, null) ? new Option<T>(value) : None;
+
+    public static explicit operator T(Option<T> option) => option.Value;
+
+    public bool HasValue => value.HasValue;
+
+    public T Value => value.Value;
+
+    public T GetValueOrDefault() => value.GetValueOrDefault();
+
+    public T GetValueOrDefault(T @default) => value.GetValueOrDefault(@default);
+
+    public T GetValueOr(Func<T> @default) => value ?? @default.Invoke();
+
+    // ...
+}
+```
 
 [`Option<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Option.cs
 [`Maybe<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Maybe.cs
@@ -191,3 +351,6 @@ Similarly, there exists a `ForEach` method to consume the value within the optio
 [lifted conversion operators]: https://docs.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/conversions#lifted-conversion-operators
 [`Nullables`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Nullables.cs
 [LINQ]: https://docs.microsoft.com/en-us/dotnet/api/system.linq
+[`IReadOnlyDictionary<TKey, TValue>`]: https://docs.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlydictionary-2
+[Dictionaries]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Collections/Dictionaries.cs
+[`Try<T>`]: https://github.com/incube-group/core/blob/master/src/InCube.Core/Functional/Try.cs
